@@ -18,7 +18,7 @@ class MicWorker(QObject):
     history_signal = Signal(str)
     status_signal = Signal(str)
 
-    def __init__(self, target_language="es"):
+    def __init__(self, target_language="es",device_name=None):
 
         super().__init__()
 
@@ -26,7 +26,9 @@ class MicWorker(QObject):
 
         self.running = False
 
-        self.mic = MicrophoneRecorder()
+        self.mic = MicrophoneRecorder(
+            device_name=device_name
+        )
 
         self.vad = VoiceActivityDetector(
             silence_threshold=0.01,

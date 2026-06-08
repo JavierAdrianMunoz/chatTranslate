@@ -17,12 +17,13 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 from workers.mic_worker import MicWorker
 from workers.system_worker import SystemWorker
-
+from audio.device_manager import DeviceManager
 class MainWindow(QWidget):
 
     def __init__(self):
         super().__init__()
         self.worker = None
+        self.system_worker = None
         self.setWindowTitle("Traductor en Tiempo Real")
         self.resize(1200, 800)
 
@@ -36,8 +37,6 @@ class MainWindow(QWidget):
         # ==================================================
         # Idioma destino
         # ==================================================
-
-        language_layout = QHBoxLayout()
 
         #----
 
@@ -124,25 +123,6 @@ class MainWindow(QWidget):
         )
 
         #----
-
-
-        self.language_combo.addItems([
-            "es",
-            "en",
-            "fr",
-            "de",
-            "it",
-            "pt",
-            "ja",
-            "ko",
-            "zh-CN"
-        ])
-
-        language_layout.addWidget(language_label)
-        language_layout.addWidget(self.language_combo)
-        language_layout.addStretch()
-
-        main_layout.addLayout(language_layout)
 
         # ==================================================
         # MICRÓFONO
@@ -250,6 +230,60 @@ class MainWindow(QWidget):
 
         main_layout.addLayout(buttons_layout)
 
+        devices_layout = QHBoxLayout()
+
+        # ==========================
+        # MICRÓFONO
+        # ==========================
+
+        mic_device_label = QLabel(
+            "Micrófono:"
+        )
+
+        self.mic_device_combo = QComboBox()
+
+        self.mic_device_combo.addItems(
+            DeviceManager.get_microphones()
+        )
+
+        # ==========================
+        # LOOPBACK
+        # ==========================
+
+        system_device_label = QLabel(
+            "Audio Sistema:"
+        )
+
+        self.system_device_combo = (
+            QComboBox()
+        )
+
+        self.system_device_combo.addItems(
+            DeviceManager.get_loopbacks()
+        )
+
+        devices_layout.addWidget(
+            mic_device_label
+        )
+
+        devices_layout.addWidget(
+            self.mic_device_combo
+        )
+
+        devices_layout.addSpacing(30)
+
+        devices_layout.addWidget(
+            system_device_label
+        )
+
+        devices_layout.addWidget(
+            self.system_device_combo
+        )
+
+        main_layout.addLayout(
+            devices_layout
+        )
+
         # ==================================================
         # ESTADO
         # ==================================================
@@ -266,13 +300,16 @@ class MainWindow(QWidget):
         self.status_label.setText(text)
 
     def start_microphone(self):
-
+        device_name = (
+            self.mic_device_combo.currentText()
+        )
         language = (
-            self.language_combo.currentText()
+            self.mic_language_combo.currentText()
         )
 
         self.worker = MicWorker(
-            target_language=language
+            target_language=language,
+            device_name=device_name
         )
 
         self.worker.original_text_signal.connect(
@@ -305,10 +342,13 @@ class MainWindow(QWidget):
         language = (
                 self.system_language_combo.currentText()
         )
-
+        device_name = (
+            self.system_device_combo.currentText()
+        )
         self.system_worker = (
             SystemWorker(
-                target_language=language
+                target_language=language,
+                device_name=device_name
             )
         )
 

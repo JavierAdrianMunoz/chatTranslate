@@ -29,7 +29,8 @@ class SystemWorker(QObject):
 
     def __init__(
         self,
-        target_language="es"
+        target_language="es",
+        device_name=None
     ):
 
         super().__init__()
@@ -39,7 +40,9 @@ class SystemWorker(QObject):
         self.running = False
 
         self.audio = (
-            SystemAudioRecorder()
+            SystemAudioRecorder(
+                device_name=device_name
+            )
         )
 
         self.vad = (

@@ -10,8 +10,8 @@ class MicrophoneRecorder:
     CHANNELS = 1
     BLOCKSIZE = 1024
 
-    def __init__(self):
-
+    def __init__(self, device_name):
+        self.device_name = device_name
         self.stream = None
         self.running = False
 
@@ -40,6 +40,7 @@ class MicrophoneRecorder:
         self.running = True
 
         self.stream = sd.InputStream(
+            device=self.device_name,
             samplerate=self.SAMPLE_RATE,
             channels=self.CHANNELS,
             blocksize=self.BLOCKSIZE,

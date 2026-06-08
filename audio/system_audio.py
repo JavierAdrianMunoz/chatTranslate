@@ -9,35 +9,39 @@ class SystemAudioRecorder:
     SAMPLE_RATE = 16000
     BLOCKSIZE = 1024
 
-    def __init__(self):
+    def __init__(self,device_name=None):
 
         self.running = False
 
         self.audio_queue = queue.Queue()
-
+        self.device_name = device_name
         self.thread = None
 
         self.microphone = None
 
-    def find_loopback_device(self):
+        def find_loopback_device(self):
 
-        devices = sc.all_microphones(
-            include_loopback=True
-        )
+            devices = sc.all_microphones(
+                include_loopback=True
+            )
 
-        for device in devices:
+            if self.device_name:
 
-            if "Loopback" in str(device):
+                for device in devices:
 
-                print(
-                    f"Usando loopback: {device}"
-                )
+                    if self.device_name == str(device):
 
-                return device
+                        return device
 
-        raise Exception(
-            "No se encontró dispositivo Loopback"
-        )
+            for device in devices:
+
+                if "Loopback" in str(device):
+
+                    return device
+
+            raise Exception(
+                "No se encontró Loopback"
+            )
 
     def start(self):
 
